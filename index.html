@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrangement Labeler — See how any track is built</title>
+<meta name="description" content="A Mac app that maps a track's arrangement: every drum sound, the bass, each synth and the vocals on their own lane, marked in every bar they play. Solo any part, see what changes at each section, and export it to Ableton Live.">
+<meta property="og:title" content="Arrangement Labeler — See how any track is built">
+<meta property="og:description" content="Drop in a track and see every part on its own lane, every bar it plays in and every section change. Then take it into Ableton Live.">
+<meta property="og:image" content="https://gitterhubbb.github.io/arrangement-labeler-site/assets/cover.png">
+<meta property="og:url" content="https://gitterhubbb.github.io/arrangement-labeler-site/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/icon-256.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+  /* Colours from Arrangement Labeler's Wavetable theme */
+  :root {
+    --bg: #15191d;
+    --card: #20262c;
+    --card-2: #1c2126;
+    --line: rgba(210, 230, 245, 0.08);
+    --line-strong: rgba(210, 230, 245, 0.16);
+    --text: #e2e8ee;
+    --muted: #aab5c1;
+    --dim: #6f7b88;
+    --cyan: #3cc4d6;
+    --cyan-soft: rgba(60, 196, 214, 0.14);
+    --violet: #c47cff;
+    --green: #7ed67a;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    background:
+      radial-gradient(1100px 560px at 82% -10%, rgba(60, 196, 214, 0.16), transparent 60%),
+      radial-gradient(800px 460px at 0% 8%, rgba(196, 124, 255, 0.09), transparent 60%),
+      var(--bg);
+  }
+  a { color: var(--cyan); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; gap: 16px; }
+  .mark { display: flex; align-items: center; gap: 12px; font: 800 16px var(--mono); letter-spacing: 4px; color: var(--text); text-decoration: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 700 13px var(--mono); letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+    padding: 14px 22px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--text);
+  }
+  .btn-primary { background: var(--cyan); color: #041418; border-color: var(--cyan); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn.soon { cursor: default; color: var(--muted); }
+  .hero { padding: 54px 0 30px; text-align: center; }
+  .hero h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.04; letter-spacing: -1px; margin: 0 auto 22px; max-width: 900px; }
+  .hero h1 span { color: var(--cyan); }
+  .hero p.lead { font-size: 21px; color: var(--muted); max-width: 740px; margin: 0 auto 32px; }
+  .hero .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero .fine { margin-top: 16px; font: 500 13px var(--mono); color: var(--dim); letter-spacing: 1px; }
+  .shot { display: block; width: 100%; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong); }
+  .hero .shot { margin-top: 56px; }
+  section { padding: 84px 0 10px; }
+  .kicker { font: 700 13px var(--mono); letter-spacing: 3px; color: var(--cyan); text-transform: uppercase; margin: 0 0 12px; }
+  h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.12; letter-spacing: -0.5px; margin: 0 0 16px; }
+  h3 { font-size: 21px; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 19px; max-width: 760px; margin: 0 0 40px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 26px; }
+  .card p { margin: 0; color: var(--muted); }
+  .num { font: 800 14px var(--mono); color: #041418; background: var(--cyan); width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; margin-bottom: 16px; }
+  .feature { display: grid; grid-template-columns: 1fr 1.55fr; gap: 44px; align-items: center; padding: 46px 0; border-top: 1px solid var(--line); }
+  .feature:first-of-type { border-top: 0; }
+  .feature.flip { grid-template-columns: 1.55fr 1fr; }
+  .feature.flip .copy { order: 2; }
+  .feature.wide { grid-template-columns: 1fr; gap: 28px; }
+  .feature.wide .copy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 44px; align-items: start; }
+  .feature.wide .copy ul { margin-top: 0; }
+  .feature p { color: var(--muted); margin: 0 0 12px; }
+  .feature ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
+  .feature li { margin: 6px 0; }
+  .tag { display: inline-block; font: 700 12px var(--mono); letter-spacing: 2px; color: var(--cyan); border: 1px solid rgba(60, 196, 214, 0.4); border-radius: 5px; padding: 4px 9px; margin-bottom: 14px; }
+  /* Export: a sketch of the Live set it writes */
+  .live { background: #23272b; border-radius: 12px; padding: 18px 18px 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong); font: 600 12px var(--mono); }
+  .live .locs { display: grid; grid-template-columns: 110px 1fr; margin-bottom: 8px; color: #c9cdd1; }
+  .live .locs div { position: relative; height: 18px; }
+  .live .locs div span { position: absolute; top: 0; border-left: 2px solid #e8c46a; padding: 0 6px; white-space: nowrap; }
+  .live .row { display: grid; grid-template-columns: 110px 1fr; align-items: center; height: 26px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+  .live .row > span { color: #c9cdd1; white-space: nowrap; overflow: hidden; }
+  .live .clips { position: relative; height: 18px; }
+  .live .clips i { position: absolute; top: 0; height: 18px; border-radius: 3px; font: 600 10px var(--mono); font-style: normal; color: rgba(0, 0, 0, 0.75); padding: 2px 5px; white-space: nowrap; overflow: hidden; }
+  .live .off > span { opacity: 0.45; }
+  .live .caption { margin-top: 14px; font: 500 12px var(--mono); color: var(--dim); }
+  .faq { max-width: 820px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; padding: 20px 34px 20px 0; font-weight: 600; font-size: 18px; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font: 400 24px var(--mono); color: var(--cyan); }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { margin: 0 0 22px; color: var(--muted); }
+  .buy { text-align: center; background: var(--card); border: 1px solid var(--line-strong); border-radius: 16px; padding: 56px 28px; margin-top: 40px; }
+  .price { font: 800 46px var(--mono); margin: 6px 0 4px; }
+  .buy ul { list-style: none; padding: 0; margin: 22px auto 30px; color: var(--muted); display: flex; gap: 10px 26px; flex-wrap: wrap; justify-content: center; max-width: 760px; }
+  .buy li::before { content: "● "; color: var(--green); font-size: 12px; }
+  footer { padding: 70px 0 56px; color: var(--dim); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
+  @media (max-width: 860px) {
+    .steps { grid-template-columns: 1fr; }
+    .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
+    .feature.flip .copy { order: 0; }
+    .mark { font-size: 13px; letter-spacing: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="mark" href="#"><img src="assets/mark.svg" alt="" width="38" height="38">ARRANGEMENT LABELER</a>
+    <a class="btn btn-primary" href="#buy">Coming soon</a>
+  </nav>
+
+  <header class="hero">
+    <h1>See how any track is <span>built.</span></h1>
+    <p class="lead">Drop in a track. Arrangement Labeler splits it into its parts (every drum sound, the bass, each synth, the vocals) and marks every bar each one plays in. Solo any part to hear it, see what changes at each section, and take the whole map into Ableton Live.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#buy">Coming soon for Mac</a>
+      <a class="btn" href="#how">How it works</a>
+    </div>
+    <div class="fine">MAC APP · RUNS ON YOUR MAC · NO UPLOAD · NO ACCOUNT</div>
+    <img class="shot" src="assets/overview.jpg" alt="Arrangement Labeler showing a club track: drum, bass, synth and vocal lanes with a block in every bar each part plays, sections along the top, and what changes at each section on the right">
+  </header>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Drop a track, read the arrangement.</h2>
+    <p class="sub">It's for studying how other producers build a track: when each element comes in, what drops out before the drop, and how long each section runs.</p>
+    <div class="steps">
+      <div class="card"><div class="num">1</div><h3>Drop in a track</h3><p>WAV, AIFF, MP3, M4A or FLAC. It's split into stems, then the drums and synths are split again into their individual sounds.</p></div>
+      <div class="card"><div class="num">2</div><h3>Read it lane by lane</h3><p>One lane per part, a block in every bar it plays, letters where it changes pattern, and the sections it all adds up to.</p></div>
+      <div class="card"><div class="num">3</div><h3>Take it into Live</h3><p>Export an Ableton Live set with every part on its own track, clips where it plays and a locator at every section.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What you get</p>
+    <h2>The arrangement, not just the waveform.</h2>
+    <p class="sub">Everything is on Live's bar grid, so bar 33 in the app is bar 33 in your set.</p>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">ONE LANE PER PART</span>
+        <h3>Every sound, every bar</h3>
+        <p>The drums are split into the sounds that make them up (kick, snare, rim, hats, shaker, percussion), with snare rolls and fills on lanes of their own. Synths are split into pads, keys, leads, plucks, stabs and FX, and the vocals into a sung lead and chops.</p>
+        <ul>
+          <li><b>Solo or mute</b> any lane or group to hear just that part</li>
+          <li><b>Pattern letters:</b> A, B, C show when a part starts playing something else</li>
+          <li><b>Fills and one-offs</b> are marked, so you see where the variations go</li>
+        </ul>
+      </div>
+      <img class="shot" src="assets/lanes.jpg" alt="Drum, bass, synth and vocal lanes with pattern letters, fill dots and hatched one-offs">
+    </div>
+
+    <div class="feature flip">
+      <div class="copy">
+        <span class="tag">SECTIONS AND CHANGES</span>
+        <h3>What comes in, what drops out</h3>
+        <p>Sections are found from the parts themselves: a new one starts on a 4-bar line where the set of playing elements changes. Intro, Break, Full and Outro are tagged, and sections that match share a letter.</p>
+        <p><b>What changes</b> lists, for every section, which parts come in, which drop out, and which switch pattern along the way.</p>
+      </div>
+      <img class="shot" src="assets/changes.jpg" alt="Sections along the top of the timeline and the What changes list: parts in, parts out and pattern switches per section">
+    </div>
+
+    <div class="feature wide">
+      <div class="copy">
+        <div>
+          <span class="tag">TRANSITION INSPECTOR</span>
+          <h3>How each change is made</h3>
+          <p>Open any section change, zoomed to 16ths: drum hits as ticks, every other part as its level, and a note for each technique found. Click a note to hear it, or play the whole transition.</p>
+        </div>
+        <ul>
+          <li><b>Drop-outs and cuts:</b> which parts stop before the change, and for how long</li>
+          <li><b>Gaps, rolls and risers</b> leading into it</li>
+          <li><b>Sweeps:</b> a filter opening or closing over the last bars</li>
+          <li><b>Impacts and entries:</b> what lands on the one, and what comes in early or late</li>
+        </ul>
+      </div>
+      <img class="shot" src="assets/inspector.jpg" alt="The transition inspector on the change into a Full section: drop-outs, a sweep and an early entry, with hits and levels per 16th">
+    </div>
+
+    <div class="feature flip">
+      <div class="copy">
+        <span class="tag">EXPORT TO ABLETON</span>
+        <h3>The map, as a Live set</h3>
+        <p>One click writes a Live project at the track's tempo, with the original mix on a track of its own for A/B.</p>
+        <ul>
+          <li>An <b>audio track per lane</b>, playing that part's stem, in the app's colors</li>
+          <li><b>Clips only where it plays</b>, named by pattern ("Bass · B")</li>
+          <li>A <b>locator at every section</b>, noting what comes in and drops out</li>
+          <li>Build it into an empty set or <b>one of your templates</b></li>
+        </ul>
+      </div>
+      <div class="live" aria-label="Sketch of the exported Live set: one track per part with clips where it plays and locators at each section">
+        <div class="locs"><span></span><div><span style="left:0">A · Intro</span><span style="left:37%">B · Break</span><span style="left:55%">C · Full</span></div></div>
+        <div class="row off"><span>Original Mix</span><div class="clips"><i style="left:0;width:100%;background:#8f969c">Original Mix</i></div></div>
+        <div class="row"><span>Kick</span><div class="clips"><i style="left:0;width:38%;background:#aeefff">Kick · A</i><i style="left:55%;width:45%;background:#aeefff">Kick · A</i></div></div>
+        <div class="row"><span>Snare</span><div class="clips"><i style="left:66%;width:34%;background:#7ed67a">Snare · A</i></div></div>
+        <div class="row"><span>Closed Hat 1</span><div class="clips"><i style="left:0;width:44%;background:#c4eaa8">Closed Hat 1 · A</i><i style="left:55%;width:45%;background:#c4eaa8">Closed Hat 1 · A</i></div></div>
+        <div class="row"><span>Bass</span><div class="clips"><i style="left:55%;width:27%;background:#3cc4d6">Bass · A</i><i style="left:82%;width:18%;background:#2aa4b6">Bass · B</i></div></div>
+        <div class="row"><span>Stab 1</span><div class="clips"><i style="left:12%;width:8%;background:#b38cff">Stab 1</i><i style="left:30%;width:10%;background:#b38cff">Stab 1</i><i style="left:58%;width:14%;background:#b38cff">Stab 1</i></div></div>
+        <div class="row"><span>Low Synth</span><div class="clips"><i style="left:4%;width:40%;background:#6f8dff">Low Synth · A</i><i style="left:60%;width:40%;background:#6f8dff">Low Synth · A</i></div></div>
+        <div class="row"><span>Vocal Chop</span><div class="clips"><i style="left:6%;width:32%;background:#e59ae8">Vocal Chop · A</i><i style="left:58%;width:42%;background:#e59ae8">Vocal Chop · A</i></div></div>
+        <div class="caption">Sketch of the set it writes: a track per part, clips where it plays, locators per section</div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">AND MORE</span>
+        <h3>Built for studying lots of tracks</h3>
+        <ul>
+          <li><b>Library:</b> every track you've analyzed, opened instantly without analyzing it again</li>
+          <li><b>Duplicates spotted:</b> add a track you already have and it offers to open it</li>
+          <li><b>Storage you control:</b> see what each analysis takes and remove it with everything it made</li>
+          <li><b>Analyze again</b> after an update, keeping the stems</li>
+          <li><b>Hover a block</b> for its bar and, for drums, how many hits</li>
+        </ul>
+      </div>
+      <img class="shot" src="assets/second-track.jpg" alt="A second track: a sparser drum section, keys and pluck lanes, and a sung lead vocal">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Themes</p>
+    <h2>Five looks, same lanes.</h2>
+    <p class="sub">Studio (warm hardware), Spectrum, Wavetable, a light Editorial theme, and the Original look. Each part keeps its color family in all of them.</p>
+    <img class="shot" src="assets/themes.jpg" alt="The same arrangement in the Studio, Spectrum, Wavetable, Editorial and Original themes">
+  </div>
+</section>
+
+<section>
+  <div class="wrap faq">
+    <p class="kicker">Questions</p>
+    <h2>Questions</h2>
+    <details>
+      <summary>What do I need?</summary>
+      <p>A Mac with Apple Silicon (M1 or later). Ableton Live 12 is only needed for the export; the analysis works without it.</p>
+    </details>
+    <details>
+      <summary>Which files can I use?</summary>
+      <p>WAV, AIFF, MP3, M4A and FLAC.</p>
+    </details>
+    <details>
+      <summary>Does it upload my music?</summary>
+      <p>No. Everything runs on your Mac, with no account. The only download is two analysis models (165 MB), fetched once from their authors the first time you analyze a track.</p>
+    </details>
+    <details>
+      <summary>How long does an analysis take?</summary>
+      <p>A couple of minutes for a 6 to 7 minute track on an M-series Mac. Tracks you've analyzed open instantly after that.</p>
+    </details>
+    <details>
+      <summary>How accurate is it?</summary>
+      <p>The bar grid, the drum sounds and the sections are solid on electronic music. Splitting synths is the hardest part: on a dense track several synths can end up in one lane, and short stabs can come out as more than one. Solo a lane to check what's in it.</p>
+    </details>
+    <details>
+      <summary>Does it give me MIDI or the notes?</summary>
+      <p>Not yet. Pattern letters show <i>that</i> a part changed, not which notes it plays: solo the lane on both sides of the change to hear the difference. The export gives you the parts as audio, cut to where they play.</p>
+    </details>
+    <details>
+      <summary>Is this related to Rekit?</summary>
+      <p>Yes. It uses <a href="https://gitterhubbb.github.io/rekit-site/">Rekit</a>'s engine to split the drums and synths into their sounds. Rekit is the Max for Live device that turns a drum stem into a Drum Rack.</p>
+    </details>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <div class="buy">
+      <p class="kicker">Get Arrangement Labeler</p>
+      <div class="price">Coming soon</div>
+      <p style="color:var(--muted);margin:0">A Mac app, delivered by Gumroad.</p>
+      <ul>
+        <li>Apple Silicon Mac</li>
+        <li>Runs on your Mac</li>
+        <li>No account</li>
+        <li>Exports to Ableton Live 12</li>
+      </ul>
+      <span class="btn soon">Not available yet</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span style="display:inline-flex;align-items:center;gap:10px"><img src="assets/mark.svg" alt="" width="24" height="24"><b style="font-family:var(--mono);letter-spacing:3px;color:var(--text)">ARRANGEMENT LABELER</b> &nbsp;&copy; 2026 Sights Sound</span>
+    <span>Ableton and Live are trademarks of Ableton AG. Arrangement Labeler is not affiliated with or endorsed by Ableton. Track names in the screenshots are made up.</span>
+  </div>
+</footer>
+
+</body>
+</html>
