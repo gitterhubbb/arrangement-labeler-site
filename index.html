@@ -44,6 +44,11 @@
   }
   a { color: var(--cyan); }
   .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  .nav-right { display: flex; align-items: center; gap: 22px; flex-shrink: 0; }
+  .nav-right .btn { white-space: nowrap; }
+  .more-link { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .more-link:hover { color: var(--text); }
+  @media (max-width: 640px) { .more-link { display: none; } }
   nav { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; gap: 16px; }
   .mark { display: flex; align-items: center; gap: 12px; font: 800 16px var(--mono); letter-spacing: 4px; color: var(--text); text-decoration: none; }
   .btn {
@@ -105,6 +110,9 @@
   .buy li::before { content: "● "; color: var(--green); font-size: 12px; }
   footer { padding: 70px 0 56px; color: var(--dim); font-size: 13px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
+  footer .wrap.more { display: block; border-top: 0; padding-top: 0; margin-bottom: 14px; color: var(--muted); }
+  footer .wrap.more a { color: var(--text); text-decoration: none; }
+  footer .wrap.more a:hover { text-decoration: underline; }
   @media (max-width: 860px) {
     .steps { grid-template-columns: 1fr; }
     .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
@@ -118,7 +126,7 @@
 <div class="wrap">
   <nav>
     <a class="mark" href="#"><img src="assets/mark.svg" alt="" width="38" height="38">ARRANGEMENT LABELER</a>
-    <a class="btn btn-primary" href="https://sightsound.gumroad.com/l/arrangement-labeler">Buy · $10</a>
+    <span class="nav-right"><a class="more-link" href="https://gitterhubbb.github.io/">More tools</a><a class="btn btn-primary" href="https://sightsound.gumroad.com/l/arrangement-labeler">Buy · $10</a></span>
   </nav>
 
   <header class="hero">
@@ -298,6 +306,7 @@
 </section>
 
 <footer>
+  <div class="wrap more">More tools from <a href="https://gitterhubbb.github.io/">Sights Sound</a>: <a href="https://gitterhubbb.github.io/rekit-site/">Rekit</a> · <a href="https://gitterhubbb.github.io/mixref-site/">MixRef</a></div>
   <div class="wrap">
     <span style="display:inline-flex;align-items:center;gap:10px"><img src="assets/mark.svg" alt="" width="24" height="24"><b style="font-family:var(--mono);letter-spacing:3px;color:var(--text)">ARRANGEMENT LABELER</b> &nbsp;&copy; 2026 Sights Sound</span>
     <span>Ableton and Live are trademarks of Ableton AG. Arrangement Labeler is not affiliated with or endorsed by Ableton. Track names in the screenshots are made up.</span>
